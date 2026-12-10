@@ -1,0 +1,155 @@
+% Bakalářská práce – Albert Bastl, ČVUT FEL
+% Překlad:  pdflatex bakalarka && biber bakalarka && pdflatex bakalarka && pdflatex bakalarka
+% (nebo: latexmk -pdf bakalarka)
+%
+% Vše, co je třeba doplnit nebo ověřit, je označeno TODO.
+
+\documentclass[twoside]{ctuthesis}
+
+\ctusetup{
+%	preprint = \ctuverlog, % TODO: zapnout jen pro pracovní verze (ukazuje verzi šablony)
+	mainlanguage = czech,
+	titlelanguage = czech,
+	otherlanguages = {english},
+	% TODO: Název bakalářské práce zatím není schválen.
+	% Zde je pracovní název podle zadání semestrálního projektu (B261).
+	title-czech = {Analýza a ověření možností prahového podepisování transakcí v~sítích EVM},
+	title-english = {Analysis and Verification of Threshold Transaction Signing in EVM Networks},
+%	subtitle-czech = {},
+%	subtitle-english = {},
+	doctype = B,
+	faculty = F3,
+	department-czech = {Centrum znalostního managementu},
+	department-english = {Center for Knowledge Management},
+	author = {Albert Bastl},
+	supervisor = {Ing. Luboš Harašta},
+	supervisor-address = {Centrum znalostního managementu, \\ ČVUT FEL, \\ Technická 2, \\ 166 27 Praha 6},
+%	supervisor-specialist = {}, % TODO: jen pokud máš konzultanta
+	fieldofstudy-czech = {Otevřená informatika},
+	fieldofstudy-english = {Open Informatics},
+	subfieldofstudy-czech = {Základy umělé inteligence a počítačových věd},
+	subfieldofstudy-english = {Fundamentals of Artificial Intelligence and Computer Science},
+	keywords-czech = {prahový podpis, ECDSA, EVM, Ethereum, multisig, abstrakce účtu, ERC-4337, MPC, správa klíčů},
+	keywords-english = {threshold signature, ECDSA, EVM, Ethereum, multisig, account abstraction, ERC-4337, MPC, key management},
+	% Odevzdání semestrálního projektu B261: 17. 1. 2027. TODO: změnit pro bakalářku.
+	day = 17,
+	month = 1,
+	year = 2027,
+	% TODO: až dostaneš oficiální zadání bakalářky (PDF), ulož ho jako zadani.pdf a odkomentuj:
+%	specification-file = {zadani.pdf},
+%	front-specification = true,
+	front-list-of-figures = false, % TODO: zapnout, až budou obrázky
+	front-list-of-tables = false,  % TODO: zapnout, až budou tabulky
+}
+
+\ctuprocess
+
+\addto\ctucaptionsczech{%
+	\def\supervisorname{Vedoucí}%
+	\def\fieldofstudyname{Studijní program}%
+	\def\subfieldofstudyname{Specializace}%
+}
+\addto\ctucaptionsenglish{%
+	\def\fieldofstudyname{Study programme}%
+	\def\subfieldofstudyname{Specialisation}%
+}
+
+\ctutemplateset{maketitle twocolumn default}{
+	\begin{twocolumnfrontmatterpage}
+		\ctutemplate{twocolumn.thanks}
+		\ctutemplate{twocolumn.declaration}
+		\ctutemplate{twocolumn.abstract.in.titlelanguage}
+		\ctutemplate{twocolumn.abstract.in.secondlanguage}
+		\ctutemplate{twocolumn.tableofcontents}
+		\ctutemplate{twocolumn.listoffigures}
+	\end{twocolumnfrontmatterpage}
+}
+
+% ---------- Balíčky ----------
+\usepackage[backend=biber,style=iso-numeric,sortlocale=cs_CZ]{biblatex}
+\addbibresource{literatura.bib}
+\usepackage{csquotes}
+\usepackage{listings}   % ukázky kódu
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
+
+% Viditelná značka pro nedodělky v textu
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+
+% ---------- Věty a definice ----------
+\theoremstyle{definition}
+\newtheorem{definition}{Definice}[chapter]
+\newtheorem{example}[definition]{Příklad}
+\theoremstyle{note}
+\newtheorem*{remark*}{Poznámka}
+
+% ---------- Abstrakty ----------
+\begin{abstract-czech}
+% TODO: přepsat na konci, až budou výsledky (cca 100–200 slov).
+Tato práce se zabývá distribuovaným (prahovým) podepisováním transakcí
+v~blockchainových sítích kompatibilních s~Ethereum Virtual Machine (EVM).
+Motivací je zabezpečení účtů, které používají automatizované systémy,
+například tvůrci trhu nebo transakční relaye, při zachování nízké latence
+a bez ručního schvalování jednotlivých transakcí.
+Práce porovnává nativní prahové ECDSA s~kontraktovým multisigem
+a s~přístupy využívajícími abstrakci účtu (ERC-4337)
+a posuzuje také Schnorrovy a BLS podpisy.
+Definuje požadavky a model hrozeb, hodnotí dostupné knihovny
+a na experimentálním prototypu ověřuje vybraný přístup
+(latence, náklady v~gasu, chování při výpadku uzlu).
+\todo{doplnit hlavní výsledky a doporučení.}
+\end{abstract-czech}
+
+\begin{abstract-english}
+% TODO: rewrite at the end, once results are known.
+This thesis studies distributed (threshold) signing of transactions
+in blockchain networks compatible with the Ethereum Virtual Machine (EVM).
+The motivation is to secure accounts used by automated systems,
+such as market makers or transaction relayers,
+while keeping latency low and without manual approval of each transaction.
+It compares native threshold ECDSA with contract-based multisig
+and account abstraction (ERC-4337), and also assesses Schnorr and BLS signatures.
+It defines requirements and a threat model, evaluates available libraries,
+and verifies the selected approach with an experimental prototype
+(latency, gas cost, behaviour when a node is unavailable).
+\todo{add main results and recommendation.}
+\end{abstract-english}
+
+% ---------- Poděkování ----------
+\begin{thanks}
+\todo{napsat poděkování (např. vedoucímu práce, rodině).}
+\end{thanks}
+
+% ---------- Prohlášení ----------
+% TODO: ověřit přesné znění prohlášení podle aktuálních pravidel FEL
+\begin{declaration}
+Prohlašuji, že jsem předloženou práci vypracoval samostatně
+a že jsem uvedl veškeré použité informační zdroje v~souladu
+s~Metodickým pokynem o~dodržování etických principů
+při přípravě vysokoškolských závěrečných prací.
+
+V~Praze, \ctufield{day}.~\monthinlanguage{title}~\ctufield{year}
+\end{declaration}
+
+\begin{document}
+
+\maketitle
+
+\include{kapitoly/01-uvod}
+\include{kapitoly/02-podepisovani-evm}
+\include{kapitoly/03-prahova-kryptografie}
+\include{kapitoly/04-porovnani-pristupu}
+\include{kapitoly/05-pozadavky-hrozby}
+\include{kapitoly/06-knihovny}
+\include{kapitoly/07-prototyp}
+\include{kapitoly/08-vyhodnoceni}
+\include{kapitoly/09-zaver}
+
+\printbibliography[heading=bibintoc]
+
+\appendix
+\include{kapitoly/A-zkratky}
+\include{kapitoly/B-priloha}
+
+% \ctutemplate{specification.as.chapter} % TODO: zadání jako kapitola na konci (volitelné)
+
+\end{document}

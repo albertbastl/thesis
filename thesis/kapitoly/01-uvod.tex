@@ -1,0 +1,29 @@
+\chapter{Úvod}
+\label{chap:uvod}
+
+% Co sem patří: motivace, problém, cíle práce, struktura textu. Psát až skoro na konci.
+
+\section{Motivace}
+Automatizované systémy (tvůrci trhu, transakční relaye) podepisují
+transakce v~sítích EVM nepřetržitě a bez člověka.
+Pokud je soukromý klíč uložen na jednom serveru, jeho kompromitace
+znamená ztrátu prostředků.
+\todo{rozvést: proč nestačí jeden klíč, proč nestačí ruční schvalování.}
+
+\section{Cíle práce}
+\label{sec:cile}
+% Převzato ze zadání semestrálního projektu B261. TODO: upravit podle zadání bakalářky.
+\begin{enumerate}
+	\item Prostudovat podepisování transakcí v~sítích EVM, prahovou kryptografii
+	      a distribuovanou správu klíčů.
+	\item Porovnat nativní prahové ECDSA, kontraktový multisig a abstrakci účtu;
+	      posoudit Schnorrovy a BLS podpisy.
+	\item Definovat požadavky a model hrozeb pro automatizované podepisování.
+	\item Zhodnotit dostupné knihovny a implementace.
+	\item Vytvořit minimální experimentální prototyp a změřit latenci, náklady v~gasu
+	      a chování při nedostupnosti uzlu.
+	\item Vyhodnotit výsledky a doporučit architekturu.
+\end{enumerate}
+
+\section{Struktura práce}
+\todo{krátce popsat, co je v~každé kapitole.}

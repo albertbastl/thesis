@@ -1,0 +1,17 @@
+.DS_Store
+*.zip
+ctuthesis/
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.idx
+*.ind
+*.ilg
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz

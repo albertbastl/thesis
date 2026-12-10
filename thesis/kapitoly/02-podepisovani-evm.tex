@@ -1,0 +1,18 @@
+\chapter{Podepisování transakcí v~sítích EVM}
+\label{chap:evm}
+
+\section{Účty v~Ethereu}
+% EOA vs. kontraktový účet, adresa = posledních 20 bajtů Keccak-256 veřejného klíče
+\todo{popsat EOA a kontraktové účty \cite{wood-yellowpaper}.}
+
+\section{Eliptická křivka secp256k1 a ECDSA}
+% generování podpisu (r, s, v), role náhodného nonce k, malleabilita (nízké s)
+\todo{popsat ECDSA a křivku secp256k1.}
+
+\section{Struktura a podpis transakce}
+% nonce účtu, chain ID (EIP-155), typy transakcí (EIP-2718, EIP-1559), RLP
+\todo{popsat pole transakce a co se podepisuje \cite{eip155,eip1559}.}
+
+\section{Ochrana proti opakovanému použití podpisu}
+% nonce účtu, chain ID; u kontraktů EIP-712 doménové oddělení
+\todo{popsat replay ochranu.}
