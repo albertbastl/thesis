@@ -1,0 +1,27 @@
+\chapter{Možnosti řešení}
+\label{chap:moznosti}
+
+% Popisujeme jen 3 hlavní metody. Každou stejně: jak funguje, plusy, minusy, zralost.
+% Ostatní možnosti (STARK agregace, prahový Falcon, MPC nad hashovými podpisy, HSM…)
+% případně jen jednou větou v~úvodu kapitoly.
+
+\section{Multisig s~leanSPHINCS}
+% každý ze 3 má vlastní klíč, 2 podepíšou samostatně
+% 2 PROOF rámce (nativní ověření) + VERIFY rámec (kontrola "2 různí ze 3") + APPROVE
+% + levné, bez komunikace mezi servery; - ~15 KB dat, je vidět kdo podepsal
+\todo{popsat \cite{eip8141}.}
+
+\section{Prahové ML-DSA}
+% 3 servery mají kousky jednoho klíče, 2 spolu vytvoří jeden ML-DSA podpis (~3,3 KB)
+% ověření kódem v~chytrém účtu (drahé, řádově přes 1M gas – ověřit)
+% protokoly: Quorus, Kao; + soukromí, malá data; - komunikace, výzkumný kód
+\todo{popsat \cite{quorus2025,kao2026}.}
+
+\section{Přechodné řešení: prahové ECDSA a~PQ záložní klíč}
+% dnes prahové ECDSA, k~tomu připravený PQ klíč, při kvantové hrozbě přepnout
+\todo{popsat.}
+
+\section{Srovnání pro 2 ze 3}
+% tabulka: cena (ověření + data), rychlost, komunikace, soukromí, zralost
+% POZOR: cena dat se v~Ethereu mění – uvést verzi a datum
+\todo{srovnávací tabulka tří metod.}

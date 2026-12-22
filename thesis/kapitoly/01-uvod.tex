@@ -1,29 +1,30 @@
 \chapter{Úvod}
 \label{chap:uvod}
 
-% Co sem patří: motivace, problém, cíle práce, struktura textu. Psát až skoro na konci.
+% Co sem patří: motivace, cíl, výzkumné otázky, struktura. Psát až skoro na konci.
 
 \section{Motivace}
-Automatizované systémy (tvůrci trhu, transakční relaye) podepisují
-transakce v~sítích EVM nepřetržitě a bez člověka.
+% Jeden klíč na jednom serveru = jeden bod selhání.
+% Firmy (úschova, tvůrci trhu, relaye) dnes řeší prahovým ECDSA.
+% Ethereum přechází na post-kvantové podpisy -> dnešní řešení přestane být bezpečné.
+Automatizované systémy (tvůrci trhu, transakční relaye, institucionální úschova)
+podepisují transakce v~sítích EVM nepřetržitě a bez člověka.
 Pokud je soukromý klíč uložen na jednom serveru, jeho kompromitace
 znamená ztrátu prostředků.
-\todo{rozvést: proč nestačí jeden klíč, proč nestačí ruční schvalování.}
+\todo{rozvést: dnes se to řeší prahovým podpisem, ale kvantová hrozba to mění.}
 
-\section{Cíle práce}
+\section{Cíl práce a výzkumné otázky}
 \label{sec:cile}
-% Převzato ze zadání semestrálního projektu B261. TODO: upravit podle zadání bakalářky.
+% TODO: sladit se zadáním (zadání B261 zmiňuje prototyp – domluvit s vedoucím).
+Cílem práce je zmapovat, jak lze sdílet podpisový klíč mezi více stran
+na Ethereu po přechodu na post-kvantovou kryptografii.
 \begin{enumerate}
-	\item Prostudovat podepisování transakcí v~sítích EVM, prahovou kryptografii
-	      a distribuovanou správu klíčů.
-	\item Porovnat nativní prahové ECDSA, kontraktový multisig a abstrakci účtu;
-	      posoudit Schnorrovy a BLS podpisy.
-	\item Definovat požadavky a model hrozeb pro automatizované podepisování.
-	\item Zhodnotit dostupné knihovny a implementace.
-	\item Vytvořit minimální experimentální prototyp a změřit latenci, náklady v~gasu
-	      a chování při nedostupnosti uzlu.
-	\item Vyhodnotit výsledky a doporučit architekturu.
+	\item Jak dnes funguje prahové podepisování na Ethereu a jaké má slabiny?
+	\item Proč a kdy kvantový počítač ohrozí dnešní řešení?
+	\item Jaké možnosti prahového (nebo vícestranného) podepisování
+	      existují pro post-kvantové Ethereum?
+	\item Kolik které řešení stojí a kdy se které vyplatí (zejména pro 2 ze 3)?
 \end{enumerate}
 
 \section{Struktura práce}
-\todo{krátce popsat, co je v~každé kapitole.}
+\todo{jedna věta na kapitolu.}
