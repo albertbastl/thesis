@@ -29,8 +29,8 @@
 	fieldofstudy-english = {Open Informatics},
 	subfieldofstudy-czech = {Základy umělé inteligence a počítačových věd},
 	subfieldofstudy-english = {Fundamentals of Artificial Intelligence and Computer Science},
-	keywords-czech = {prahový podpis, ECDSA, EVM, Ethereum, multisig, abstrakce účtu, ERC-4337, MPC, správa klíčů},
-	keywords-english = {threshold signature, ECDSA, EVM, Ethereum, multisig, account abstraction, ERC-4337, MPC, key management},
+	keywords-czech = {prahový podpis, post-kvantová kryptografie, ECDSA, ML-DSA, Ethereum, multisig, abstrakce účtu, MPC},
+	keywords-english = {threshold signature, post-quantum cryptography, ECDSA, ML-DSA, Ethereum, multisig, account abstraction, MPC},
 	% Odevzdání semestrálního projektu B261: 17. 1. 2027. TODO: změnit pro bakalářku.
 	day = 17,
 	month = 1,
@@ -85,32 +85,27 @@
 % ---------- Abstrakty ----------
 \begin{abstract-czech}
 % TODO: přepsat na konci, až budou výsledky (cca 100–200 slov).
-Tato práce se zabývá distribuovaným (prahovým) podepisováním transakcí
-v~blockchainových sítích kompatibilních s~Ethereum Virtual Machine (EVM).
-Motivací je zabezpečení účtů, které používají automatizované systémy,
-například tvůrci trhu nebo transakční relaye, při zachování nízké latence
-a bez ručního schvalování jednotlivých transakcí.
-Práce porovnává nativní prahové ECDSA s~kontraktovým multisigem
-a s~přístupy využívajícími abstrakci účtu (ERC-4337)
-a posuzuje také Schnorrovy a BLS podpisy.
-Definuje požadavky a model hrozeb, hodnotí dostupné knihovny
-a na experimentálním prototypu ověřuje vybraný přístup
-(latence, náklady v~gasu, chování při výpadku uzlu).
+Tato práce se zabývá prahovým podepisováním transakcí na Ethereu
+v~době přechodu na post-kvantovou kryptografii.
+Dnes se klíče automatizovaných systémů a institucionální úschovy
+běžně chrání prahovým ECDSA. Kvantový počítač by však ECDSA prolomil
+a nové podpisy, které Ethereum plánuje, nejdou snadno sdílet mezi více stran.
+Práce vysvětluje dnešní řešení, kvantovou hrozbu a plán Etherea,
+porovnává možnosti vícestranného podepisování (zejména multisig
+s~hashovými podpisy a prahové ML-DSA) a odhaduje jejich náklady.
 \todo{doplnit hlavní výsledky a doporučení.}
 \end{abstract-czech}
 
 \begin{abstract-english}
 % TODO: rewrite at the end, once results are known.
-This thesis studies distributed (threshold) signing of transactions
-in blockchain networks compatible with the Ethereum Virtual Machine (EVM).
-The motivation is to secure accounts used by automated systems,
-such as market makers or transaction relayers,
-while keeping latency low and without manual approval of each transaction.
-It compares native threshold ECDSA with contract-based multisig
-and account abstraction (ERC-4337), and also assesses Schnorr and BLS signatures.
-It defines requirements and a threat model, evaluates available libraries,
-and verifies the selected approach with an experimental prototype
-(latency, gas cost, behaviour when a node is unavailable).
+This thesis studies threshold signing of transactions on Ethereum
+during the transition to post-quantum cryptography.
+Today, keys of automated systems and institutional custody
+are commonly protected by threshold ECDSA. A quantum computer would break ECDSA,
+and the new signatures Ethereum plans to use are hard to share among several parties.
+The thesis explains current solutions, the quantum threat and Ethereum's roadmap,
+compares options for multi-party signing (mainly hash-based multisig
+and threshold ML-DSA) and estimates their costs.
 \todo{add main results and recommendation.}
 \end{abstract-english}
 
@@ -135,14 +130,13 @@ V~Praze, \ctufield{day}.~\monthinlanguage{title}~\ctufield{year}
 \maketitle
 
 \include{kapitoly/01-uvod}
-\include{kapitoly/02-podepisovani-evm}
-\include{kapitoly/03-prahova-kryptografie}
-\include{kapitoly/04-porovnani-pristupu}
-\include{kapitoly/05-pozadavky-hrozby}
-\include{kapitoly/06-knihovny}
-\include{kapitoly/07-prototyp}
-\include{kapitoly/08-vyhodnoceni}
-\include{kapitoly/09-zaver}
+\include{kapitoly/02-zakladni-pojmy}
+\include{kapitoly/03-prahove-podepisovani}
+\include{kapitoly/04-kvantova-hrozba}
+\include{kapitoly/05-co-s-tim}
+\include{kapitoly/06-moznosti-reseni}
+\include{kapitoly/07-doporuceni}
+\include{kapitoly/08-zaver}
 
 \printbibliography[heading=bibintoc]
 

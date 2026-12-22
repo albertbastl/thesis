@@ -1,0 +1,23 @@
+\chapter{Kvantová hrozba}
+\label{chap:kvantova}
+
+\section{Proč kvantový počítač rozbije ECDSA}
+% Shorův algoritmus, diskrétní logaritmus na eliptické křivce
+\todo{vysvětlit jednoduše \cite{shor1997}.}
+
+\section{Kdy to hrozí}
+% odhady, NIST plán ukončení ECDSA; zveřejněné veřejné klíče (každá odeslaná transakce)
+% "sbírej teď, prolom později"
+\todo{doplnit časovou osu s~ověřenými zdroji.}
+
+\section{Post-kvantové podpisy}
+% mřížkové: ML-DSA (FIPS 204), Falcon; hashové: SLH-DSA / SPHINCS+ (FIPS 205), XMSS
+% velikosti podpisů a klíčů (tabulka)
+\todo{přehled rodin PQ podpisů \cite{fips204,fips205}.}
+
+\section{Plán Etherea}
+% leanSPHINCS pro účty (~7,7 KB podpis), leanXMSS / EIP-8530 pro konsenzus
+% frame transakce EIP-8141: rámce VERIFY, SENDER, PROOF; opkód APPROVE
+% nativní ověřovač leanSPHINCS (~21 200 gas, zatím dočasné hodnoty)
+% upgrade Hegotá (2027); EIP-8141 je stále Draft
+\todo{popsat plán Etherea \cite{eip8141,eip8530}. Doplnit oficiální specifikaci leanSPHINCS.}

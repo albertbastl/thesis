@@ -1,0 +1,30 @@
+\chapter{Možnosti řešení}
+\label{chap:moznosti}
+
+\section{Přehled možností}
+% Tabulka všech 16 možností:
+% A) multisig: leanSPHINCS, ML-DSA, Falcon, míchaný, leanXMSS
+% B) prahový podpis: ML-DSA, Falcon, Ringtail/Raccoon, MPC nad leanSPHINCS
+% C) důkazy: STARK agregace, ZK důkaz "2 ze 3"
+% D) obejití kryptografie: HSM/TEE, složení klíče (Shamir)
+% E) přechodná: prahové ECDSA + PQ záložní klíč, jednorázové klíče, skrytý veřejný klíč + ZK
+\todo{tabulka: možnost / jak funguje / realistické? \cite{sok-pq-aggregation}.}
+
+\section{Multisig s~leanSPHINCS}
+% každý má vlastní klíč, 2 PROOF rámce + VERIFY rámec
+% + levné, bez komunikace; - ~15 KB dat, je vidět kdo podepsal
+\todo{popsat \cite{eip8141}.}
+
+\section{Prahové ML-DSA}
+% jeden ML-DSA podpis (~3,3 KB), ověření v~kontraktu (drahé, řádově přes 1M gas – ověřit)
+% protokoly: Quorus, Kao; + soukromí, malá data; - komunikace, výzkumný kód
+\todo{popsat \cite{quorus2025,kao2026}.}
+
+\section{Přechodné řešení}
+% prahové ECDSA dnes + připravený PQ záložní klíč
+\todo{popsat.}
+
+\section{Srovnání nákladů pro 2 ze 3}
+% gas za ověření + gas za data; bod zlomu mezi multisigem a prahovým podpisem
+% POZOR: cena dat se v~Ethereu mění – uvést verzi a datum
+\todo{výpočet a tabulka (případně graf).}

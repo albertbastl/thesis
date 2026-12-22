@@ -1,0 +1,32 @@
+\chapter{Prahové podepisování na Ethereu dnes}
+\label{chap:prahove}
+
+% Pointa: dnes to na Ethereu funguje a běžně se to používá (hlavně instituce).
+
+\section{Sdílení tajemství a distribuované generování klíče}
+% Shamirovo schéma, Lagrangeova interpolace, práh t z n; DKG – klíč nikdy neexistuje vcelku
+\todo{popsat Shamirovo sdílení a DKG \cite{shamir1979}.}
+
+\section{Prahový podpis vs.\ multisig}
+% prahový podpis = jeden běžný podpis, na řetězci nerozlišitelný
+% multisig = více samostatných podpisů, ověřuje chytrý kontrakt
+\todo{jasně vysvětlit rozdíl, ideálně obrázkem.}
+
+\section{Prahové ECDSA}
+% GG18, GG20, CGGMP; proč je ECDSA těžké sdílet (nelineární, inverze k)
+\todo{přehled protokolů \cite{lindell2017,gg18,gg20,cggmp20}.}
+
+\section{Multisig kontrakty}
+% např. Safe; náklady na ověření, viditelnost na řetězci
+\todo{popsat princip kontraktového multisigu.}
+
+\section{Použití v~praxi a známé problémy}
+% institucionální úschova (ověřit a citovat z webů firem)
+% zranitelnosti prahového ECDSA (BitForge, TSSHOCK, 2023)
+% útok na Bybit 2025 – podepsání podvržené transakce na multisigu
+\todo{doplnit příklady použití a incidenty s~ověřenými zdroji.}
+
+\section{Srovnání: Solana a FROST}
+% Ed25519 je Schnorrův typ -> FROST jde nativně, 2 kola, jednoduché
+% ukazuje, že záleží na typu podpisu; Ed25519 ale taky není PQ
+\todo{krátce, cca půl strany \cite{frost2020,rfc9591}.}
