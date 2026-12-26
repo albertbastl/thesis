@@ -69,6 +69,8 @@
 \usepackage[backend=biber,style=iso-numeric,sortlocale=cs_CZ]{biblatex}
 \addbibresource{literatura.bib}
 \usepackage{csquotes}
+\usepackage{tikz}       % obrázky
+\usepackage{booktabs,tabularx} % tabulky
 \usepackage{listings}   % ukázky kódu
 \lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
 
@@ -84,29 +86,32 @@
 
 % ---------- Abstrakty ----------
 \begin{abstract-czech}
-% TODO: přepsat na konci, až budou výsledky (cca 100–200 slov).
-Tato práce se zabývá prahovým podepisováním transakcí na Ethereu
-v~době přechodu na post-kvantovou kryptografii.
-Dnes se klíče automatizovaných systémů a institucionální úschovy
-běžně chrání prahovým ECDSA. Kvantový počítač by však ECDSA prolomil
-a nové podpisy, které Ethereum plánuje, nejdou snadno sdílet mezi více stran.
-Práce vysvětluje dnešní řešení, kvantovou hrozbu a plán Etherea,
-porovnává možnosti vícestranného podepisování (zejména multisig
-s~hashovými podpisy a prahové ML-DSA) a odhaduje jejich náklady.
-\todo{doplnit hlavní výsledky a doporučení.}
+Automatizované systémy i~instituce dnes na Ethereu chrání své klíče
+prahovým podpisem: klíč je rozdělen mezi více serverů a~podepsat může jen dostatečně velká skupina.
+Používané schéma ECDSA by však prolomil kvantový počítač.
+Tato práce zkoumá, zda a~jak lze klíč sdílet i~po přechodu Etherea na post-kvantovou kryptografii.
+Vysvětluje dnešní prahové podepisování, kvantovou hrozbu a~plán Etherea
+a~ukazuje, že hašové podpisy, jejichž levné ověřování Ethereum připravuje, se prakticky sdílet nedají,
+zatímco mřížkové podpisy ano.
+Pro uspořádání 2 ze 3 porovnává tři metody: multisig s~podpisy leanSPHINCS, prahové ML-DSA
+a~přechodné řešení se záložním klíčem.
+Podle orientačního odhadu je multisig za navržených pravidel zhruba o~polovinu levnější než prahové ML-DSA,
+vestavěné ověřování ML-DSA by však toto pořadí obrátilo.
 \end{abstract-czech}
 
 \begin{abstract-english}
-% TODO: rewrite at the end, once results are known.
-This thesis studies threshold signing of transactions on Ethereum
-during the transition to post-quantum cryptography.
-Today, keys of automated systems and institutional custody
-are commonly protected by threshold ECDSA. A quantum computer would break ECDSA,
-and the new signatures Ethereum plans to use are hard to share among several parties.
-The thesis explains current solutions, the quantum threat and Ethereum's roadmap,
-compares options for multi-party signing (mainly hash-based multisig
-and threshold ML-DSA) and estimates their costs.
-\todo{add main results and recommendation.}
+Automated systems and institutions on Ethereum protect their keys with threshold signatures:
+the key is split among several servers and only a sufficiently large group can sign.
+The underlying ECDSA scheme, however, would be broken by a quantum computer.
+This thesis examines whether and how a key can still be shared
+once Ethereum moves to post-quantum cryptography.
+It explains current threshold signing, the quantum threat and Ethereum's plans,
+and shows that hash-based signatures, which Ethereum intends to verify cheaply,
+are impractical to share, whereas lattice-based signatures can be shared.
+For the 2-of-3 setting it compares three methods: a multisig with leanSPHINCS signatures,
+threshold ML-DSA, and a transitional solution with a backup key.
+According to a rough estimate, the multisig costs about half as much as threshold ML-DSA under the proposed rules,
+but native ML-DSA verification would reverse this order.
 \end{abstract-english}
 
 % ---------- Poděkování ----------
@@ -135,10 +140,11 @@ V~Praze, \ctufield{day}.~\monthinlanguage{title}~\ctufield{year}
 \include{kapitoly/04-kvantova-hrozba}
 \include{kapitoly/05-co-s-tim}
 \include{kapitoly/06-moznosti-reseni}
-\include{kapitoly/07-doporuceni}
-\include{kapitoly/08-zaver}
+% První část (projekt) končí metodami v kapitole 6. Pro celou bakalářku odkomentovat:
+%\include{kapitoly/07-doporuceni}
+%\include{kapitoly/08-zaver}
 
-\printbibliography[heading=bibintoc]
+\printbibliography
 
 \appendix
 \include{kapitoly/A-zkratky}

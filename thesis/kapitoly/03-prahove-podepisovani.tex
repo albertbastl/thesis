@@ -1,32 +1,121 @@
 \chapter{Prahové podepisování na Ethereu dnes}
 \label{chap:prahove}
 
-% Pointa: dnes to na Ethereu funguje a běžně se to používá (hlavně instituce).
+Potřebu kryptografie, v~níž o~použití klíče rozhoduje skupina a~ne jednotlivec,
+popsal v~roce 1987 Desmedt~\cite{desmedt1987}.
+O~čtyři roky později navrhl s~Frankelem způsob, jak může skupina společně vytvořit podpis~\cite{desmedt-frankel1991}.
+Tato kapitola vysvětluje, jak se tato myšlenka používá na dnešním Ethereu.
 
 \section{Sdílení tajemství a distribuované generování klíče}
-% Shamirovo schéma, Lagrangeova interpolace, práh t z n; DKG – klíč nikdy neexistuje vcelku
-\todo{popsat Shamirovo sdílení a DKG \cite{shamir1979}.}
+Základním stavebním kamenem je sdílení tajemství, které v~roce 1979 navrhl Shamir~\cite{shamir1979}.
+Vychází z~toho, že přímku určují dva body, parabolu tři a~polynom stupně $t-1$ určuje $t$ bodů.
+Tajemství schováme do polynomu jako hodnotu $f(0) = d$ a~účastník $i$ dostane bod $f(i)$.
+Libovolných $t$ účastníků pak tajemství dopočítá jako vážený součet
+\begin{equation}
+	d = \sum_{i \in S} \lambda_i f(i) ,
+	\label{eq:lagrange}
+\end{equation}
+kde $S$ je množina zúčastněných a~$\lambda_i$ jsou veřejně známé koeficienty.
+Kdo má podílů méně, nedozví se o~$d$ vůbec nic.
 
-\section{Prahový podpis vs.\ multisig}
-% prahový podpis = jeden běžný podpis, na řetězci nerozlišitelný
-% multisig = více samostatných podpisů, ověřuje chytrý kontrakt
-\todo{jasně vysvětlit rozdíl, ideálně obrázkem.}
+Samotné sdílení však nestačí: někdo musel klíč na začátku znát celý a~při každém podpisu by se musel znovu složit.
+První problém řeší \emph{distribuované generování klíče} (DKG), které navrhl Pedersen~\cite{pedersen1991}.
+Účastníci si při něm podíly vytvoří společně a~nikdo z~nich celý klíč nezíská.
+Druhý problém řeší prahový podpis.
+
+\section{Prahový podpis a~multisig}
+\label{sec:prahovy-vs-multisig}
+\begin{definition}[Prahový podpis $t$ z~$n$]
+\label{def:prahovy}
+Prahové podpisové schéma rozdělí soukromý klíč mezi $n$ účastníků tak,
+že libovolných $t$ z~nich dokáže společně vytvořit platný podpis,
+zatímco $t-1$ účastníků to nedokáže.
+Soukromý klíč se přitom nikdy nesestaví.
+\end{definition}
+
+Stejného cíle lze dosáhnout i~přímočařeji.
+U~\emph{multisigu} má každý účastník vlastní, nezávislý klíč
+a~chytrý účet požaduje alespoň $t$ platných podpisů.
+Rozdíl, který ukazuje obrázek~\ref{fig:prahovy-multisig}, spočívá v~tom, kde se o~dosažení prahu rozhoduje.
+U~prahového podpisu mimo blockchain, a~síť proto vidí jediný běžný podpis.
+U~multisigu rozhoduje kontrakt, takže síť vidí všechny podpisy a~za každý se platí.
+
+\begin{figure}[ht]
+	\centering
+	\begin{tikzpicture}[
+		font=\small,
+		srv/.style={draw, rounded corners, minimum width=14mm, minimum height=7mm},
+		off/.style={srv, dashed, text=gray, draw=gray},
+		box/.style={draw, rounded corners, minimum width=24mm, minimum height=9mm, align=center},
+		>=stealth]
+		% prahový podpis
+		\node at (1.7,0.8) {\textbf{Prahový podpis}};
+		\node[srv] (a1) at (0,0) {podíl 1};
+		\node[srv] (a2) at (1.7,0) {podíl 2};
+		\node[off] (a3) at (3.4,0) {podíl 3};
+		\node[box] (ap) at (0.85,-1.3) {společný\\výpočet};
+		\node[box] (ae) at (0.85,-2.8) {Ethereum};
+		\draw[<->] (a1) -- (ap); \draw[<->] (a2) -- (ap);
+		\draw[->] (ap) -- node[right] {1 podpis} (ae);
+		% multisig
+		\begin{scope}[xshift=6.4cm]
+			\node at (1.7,0.8) {\textbf{Multisig}};
+			\node[srv] (b1) at (0,0) {klíč A};
+			\node[srv] (b2) at (1.7,0) {klíč B};
+			\node[off] (b3) at (3.4,0) {klíč C};
+			\node[box] (be) at (0.85,-2.8) {Ethereum\\(chytrý účet)};
+			\draw[->] (b1) -- node[left] {podpis A} (be);
+			\draw[->] (b2) -- node[right] {podpis B} (be);
+		\end{scope}
+	\end{tikzpicture}
+	\caption{Uspořádání 2 ze 3. Vlevo dva servery společně vytvoří jeden podpis,
+	vpravo každý podepíše sám a~podpisy spočítá chytrý účet.}
+	\label{fig:prahovy-multisig}
+\end{figure}
 
 \section{Prahové ECDSA}
-% GG18, GG20, CGGMP; proč je ECDSA těžké sdílet (nelineární, inverze k)
-\todo{přehled protokolů \cite{lindell2017,gg18,gg20,cggmp20}.}
+U~některých schémat je společný podpis téměř zadarmo.
+Schnorrův podpis~\cite{schnorr1991} má tvar $s = k + e d$, kde $e$ je veřejná hodnota.
+Klíč i~jednorázové číslo se zde pouze sčítají,
+takže každý účastník spočítá svou část a~výsledky se sečtou podobně jako ve vzorci~\eqref{eq:lagrange}.
+
+ECDSA takto pohodlné není.
+Ve vzorci~\eqref{eq:ecdsa} se násobí dvě tajné hodnoty a~ze součtu podílů jejich součin přímo nedostaneme.
+Účastníci proto potřebují pomocný protokol, který součin spočítá, aniž by někdo prozradil svůj podíl.
+Rychlé řešení pro dvě strany popsal Lindell~\cite{lindell2017},
+pro více stran Gennaro a~Goldfeder~\cite{gg18}.
+Navazující práce omezily komunikaci při samotném podpisu
+a~umožnily odhalit účastníka, který protokol narušil~\cite{gg20,cggmp20}.
 
 \section{Multisig kontrakty}
-% např. Safe; náklady na ověření, viditelnost na řetězci
-\todo{popsat princip kontraktového multisigu.}
+Příkladem multisigu na Ethereu je chytrý účet Safe~\cite{safe-docs}.
+Seznam vlastníků i~požadovaný práh má uložený v~blockchainu
+a~před provedením transakce zkontroluje, že ji podepsalo dost současných vlastníků.
+Vlastníky i~práh lze později změnit, adresa účtu zůstává stejná.
 
 \section{Použití v~praxi a známé problémy}
-% institucionální úschova (ověřit a citovat z webů firem)
-% zranitelnosti prahového ECDSA (BitForge, TSSHOCK, 2023)
-% útok na Bybit 2025 – podepsání podvržené transakce na multisigu
-\todo{doplnit příklady použití a incidenty s~ověřenými zdroji.}
+\label{sec:praxe}
+Prahové ECDSA se uplatnilo hlavně u~firem, které spravují kryptoměny ve velkém.
+Příkladem je Fireblocks, který podle vlastních údajů obsluhuje tisíce firem~\cite{fireblocks-docs}.
+Zkušenosti z~provozu ale ukazují, že ani jeden z~přístupů není bez rizika.
+
+Prahové protokoly jsou složité a~chyba v~nich může být fatální.
+V~roce 2023 byly zveřejněny útoky na implementace několika rozšířených protokolů,
+při nichž jediný napadený účastník získal celý klíč.
+U~jedné varianty mu k~tomu stačilo 16~podpisů~\cite{bitforge}.
+Ve stejném roce popsala další útoky tohoto druhu firma Verichains~\cite{tsshock}.
+
+Multisig má kryptografii jednoduchou, zato spoléhá na to, že podepisující vědí, co podepisují.
+V~únoru 2025 přišla burza Bybit přibližně o~1,5~miliardy dolarů~\cite{fbi-bybit}.
+Útočníci neprolomili žádný klíč. Upravili webové rozhraní multisigu Safe
+a~správci nevědomky podepsali předání kontroly nad účtem~\cite{ncc-bybit}.
+Poučení platí i~pro prahové podpisy:
+sdílení klíče nepomůže, pokud všichni účastníci podepíší podvrženou transakci.
 
 \section{Srovnání: Solana a FROST}
-% Ed25519 je Schnorrův typ -> FROST jde nativně, 2 kola, jednoduché
-% ukazuje, že záleží na typu podpisu; Ed25519 ale taky není PQ
-\todo{krátce, cca půl strany \cite{frost2020,rfc9591}.}
+\label{sec:solana}
+Jak moc záleží na volbě podpisu, ukazuje síť Solana.
+Transakce v~ní používají schéma Ed25519~\cite{solana-docs}, které je variantou Schnorrova podpisu~\cite{rfc8032}.
+Násobení tajných hodnot odpadá a~protokol FROST~\cite{frost2020,rfc9591} zvládne prahový podpis ve dvou kolech komunikace.
+O~tom, jak snadno půjde klíč sdílet, tedy z~velké části rozhoduje síť volbou podpisového schématu.
+To bude důležité, až Ethereum schéma změní.

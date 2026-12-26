@@ -1,30 +1,37 @@
 \chapter{Úvod}
 \label{chap:uvod}
 
-% Co sem patří: motivace, cíl, výzkumné otázky, struktura. Psát až skoro na konci.
+Představme si firmu, která na Ethereu obchoduje s~kryptoměnami.
+Její program odesílá transakce ve dne v~noci a~každou podepisuje soukromým klíčem,
+který proto leží na serveru.
+Stačí jediná chyba v~zabezpečení a útočník může podepsat cokoli.
+Banka by podezřelou platbu mohla vrátit, transakci zapsanou v~blockchainu zpět nikdo nevezme.
 
-\section{Motivace}
-% Jeden klíč na jednom serveru = jeden bod selhání.
-% Firmy (úschova, tvůrci trhu, relaye) dnes řeší prahovým ECDSA.
-% Ethereum přechází na post-kvantové podpisy -> dnešní řešení přestane být bezpečné.
-Automatizované systémy (tvůrci trhu, transakční relaye, institucionální úschova)
-podepisují transakce v~sítích EVM nepřetržitě a bez člověka.
-Pokud je soukromý klíč uložen na jednom serveru, jeho kompromitace
-znamená ztrátu prostředků.
-\todo{rozvést: dnes se to řeší prahovým podpisem, ale kvantová hrozba to mění.}
+Nabízí se jednoduchá obrana: nesvěřit klíč jedinému serveru.
+Rozdělíme-li ho mezi tři servery tak, aby k~podpisu byly potřeba libovolné dva,
+útočník musí ovládnout dva stroje místo jednoho a výpadek jednoho serveru provoz nezastaví.
+Tomuto uspořádání budeme říkat \emph{2 ze 3} a bude nás provázet celou prací.
+Umožňuje ho \emph{prahový podpis}, při kterém klíč nikdy neexistuje pohromadě.
+
+Pro dnešní Ethereum takové nástroje existují a instituce je používají.
+Všechny ale stojí na podpisovém schématu ECDSA, které by dostatečně velký kvantový počítač prolomil~\cite{shor1994}.
+Ethereum se proto připravuje na nové, post-kvantové podpisy.
+Tím vzniká otázka, kterou se zabývá tato práce:
+\emph{dokážeme klíč bezpečně sdílet i~poté, co Ethereum přejde na post-kvantovou kryptografii?}
 
 \section{Cíl práce a výzkumné otázky}
 \label{sec:cile}
-% TODO: sladit se zadáním (zadání B261 zmiňuje prototyp – domluvit s vedoucím).
-Cílem práce je zmapovat, jak lze sdílet podpisový klíč mezi více stran
-na Ethereu po přechodu na post-kvantovou kryptografii.
+Cílem této části práce je zmapovat metody sdíleného podepisování
+pro post-kvantové Ethereum. Text odpovídá na čtyři otázky:
 \begin{enumerate}
-	\item Jak dnes funguje prahové podepisování na Ethereu a jaké má slabiny?
-	\item Proč a kdy kvantový počítač ohrozí dnešní řešení?
-	\item Jaké možnosti prahového (nebo vícestranného) podepisování
-	      existují pro post-kvantové Ethereum?
-	\item Kolik které řešení stojí a kdy se které vyplatí (zejména pro 2 ze 3)?
+	\item Jak dnes na Ethereu funguje prahové podepisování a jaké má slabiny?
+	\item Proč kvantový počítač ohrožuje dnešní řešení a kdy je potřeba jednat?
+	\item Které post-kvantové podpisy lze sdílet mezi více stran a které ne?
+	\item Jaké metody lze použít pro uspořádání 2 ze 3 a~kolik stojí?
 \end{enumerate}
 
 \section{Struktura práce}
-\todo{jedna věta na kapitolu.}
+Kapitoly~\ref{chap:pojmy} a~\ref{chap:prahove} vysvětlují základní pojmy a~dnešní řešení,
+kapitola~\ref{chap:kvantova} kvantovou hrozbu a~plán Etherea.
+Kapitola~\ref{chap:problem} ukazuje, proč je přechod obtížný,
+a~kapitola~\ref{chap:moznosti} představuje tři použitelné metody.

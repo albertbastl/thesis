@@ -1,27 +1,129 @@
 \chapter{Možnosti řešení}
 \label{chap:moznosti}
 
-% Popisujeme jen 3 hlavní metody. Každou stejně: jak funguje, plusy, minusy, zralost.
-% Ostatní možnosti (STARK agregace, prahový Falcon, MPC nad hashovými podpisy, HSM…)
-% případně jen jednou větou v~úvodu kapitoly.
+Z~předchozí kapitoly plynou tři cesty.
+Můžeme přijmout podpis, který Ethereum ověřuje levně, a~vzdát se sdílení jednoho klíče.
+Můžeme trvat na prahovém podpisu a~připlatit si za jeho ověření.
+Nebo můžeme zatím zůstat u~dnešního řešení a~na změnu se jen připravit.
+U~všech tří předpokládáme uspořádání 2 ze 3.
 
 \section{Multisig s~leanSPHINCS}
-% každý ze 3 má vlastní klíč, 2 podepíšou samostatně
-% 2 PROOF rámce (nativní ověření) + VERIFY rámec (kontrola "2 různí ze 3") + APPROVE
-% + levné, bez komunikace mezi servery; - ~15 KB dat, je vidět kdo podepsal
-\todo{popsat \cite{eip8141}.}
+\label{sec:m-multisig}
+Nejde-li hašový klíč rozdělit, může mít každý server vlastní.
+Chytrý účet si uloží tři veřejné klíče a~pravidlo, že stačí dva podpisy.
+
+Transakce pak obsahuje dva rámce PROOF, jeden pro každý podpis.
+V~rámci VERIFY účet zkontroluje, že oba klíče patří mezi tři povolené a~že jsou různé.
+Tato druhá kontrola je nezbytná, bez ní by mohl jeden server podepsat dvakrát.
+Teprve potom se v~rámci SENDER provede samotná akce.
+
+Největší předností je jednoduchost.
+Servery spolu při podpisu nekomunikují, každý podepíše sám a~výsledek odešle.
+Odpadá tedy složitý protokol, ve kterém se u~prahového ECDSA objevily chyby popsané v~oddílu~\ref{sec:praxe}.
+Ztracený klíč lze nahradit transakcí podepsanou zbývajícími dvěma.
+
+Slabinou je velikost a~soukromí.
+Dva podpisy zaberou 13\,544~bajtů a~každý pozorovatel vidí, které klíče podepsaly.
+Méně nápadné je omezení počtu podpisů.
+Bezpečnost leanSPHINCS je navržena pro omezený počet použití jednoho klíče,
+podle dostupných údajů asi 130~tisíc u~běžné varianty a~34~milionů u~varianty pro automatizované systémy~\cite{ethbeat-leansphincs}.
+Server, který by podepisoval každou sekundu, by i~vyšší limit vyčerpal přibližně za 13~měsíců.
+Pravidelná výměna klíčů proto musí být součástí návrhu.
 
 \section{Prahové ML-DSA}
-% 3 servery mají kousky jednoho klíče, 2 spolu vytvoří jeden ML-DSA podpis (~3,3 KB)
-% ověření kódem v~chytrém účtu (drahé, řádově přes 1M gas – ověřit)
-% protokoly: Quorus, Kao; + soukromí, malá data; - komunikace, výzkumný kód
-\todo{popsat \cite{quorus2025,kao2026}.}
+\label{sec:m-mldsa}
+Druhá metoda zachovává to, na co jsou instituce zvyklé z~prahového ECDSA.
+Tři servery drží podíly jednoho klíče ML-DSA, dva z~nich společně vytvoří jeden podpis
+a~chytrý účet ověří jediný veřejný klíč.
+Pro ověřovatele je výsledek k~nerozeznání od podpisu vytvořeného jedním počítačem.
+
+Pro malé skupiny je určen protokol, který navrhli Celi a~kol.~\cite{celi2026}.
+Podporuje nejvýše šest účastníků a~pokus o~podpis má tři kola komunikace.
+V~uspořádání 2 ze 3 při něm každý účastník odešle přibližně 16~kB dat.
+Pokus uspěje s~pravděpodobností alespoň jedna polovina, jinak se opakuje.
+Jiným směrem jde Quorus~\cite{quorus2025}, který zvládne libovolný počet stran,
+předpokládá však, že většina z~nich je poctivá.
+Protokol, který navrhl Kao~\cite{kao2026}, potřebuje k~podpisu o~jednoho účastníka více, než je práh.
+V~uspořádání 2 ze 3 by tedy museli být dostupní všichni tři a~výhoda jednoho záložního serveru by se ztratila.
+
+Hlavní překážkou je ověření na Ethereu.
+Vestavěný ověřovač pro ML-DSA v~plánu aktualizace Hegotá není, podpis tedy musí zkontrolovat kód kontraktu.
+Nejúspornější zveřejněná implementace, kterou jsme našli, spotřebuje pro ML-DSA-44 přibližně 1,23~milionu jednotek gas
+a~její autor upozorňuje, že neprošla auditem~\cite{fireblocks-mldsa}.
+Situaci by změnil návrh EIP-8051~\cite{eip8051}, podle kterého by vestavěné ověření ML-DSA-65 stálo 17\,000 jednotek gas.
+Zatím je to však pouze návrh a~pro Hegotá naplánován není~\cite{eip8081}.
 
 \section{Přechodné řešení: prahové ECDSA a~PQ záložní klíč}
-% dnes prahové ECDSA, k~tomu připravený PQ klíč, při kvantové hrozbě přepnout
-\todo{popsat.}
+\label{sec:m-prechod}
+Třetí metoda vychází z~toho, že kvantový počítač zatím nikdo nemá, zatímco podepisovat je třeba už dnes.
+Servery dál používají prahové ECDSA, chytrý účet má ale navíc připravena post-kvantová pravidla,
+například multisig z~oddílu~\ref{sec:m-multisig}.
+Jakmile se hrozba přiblíží, účet přestane ECDSA přijímat a~přepne na ně.
+
+Výhodou jsou nízké náklady a~vyzkoušená technologie.
+Metoda má však jednu zásadní podmínku: přepnout se musí včas.
+Dokud účet ECDSA přijímá, chrání ho jen ECDSA.
+Kdyby kvantový útočník přišel dříve, záložní klíč by nepomohl, protože by útočník mohl pravidla změnit sám.
+Samotné přepnutí proto musí být možné jen s~post-kvantovým podpisem
+a~je nutné předem určit, kdo o~něm rozhodne a~podle čeho.
+Jde tedy o~způsob, jak získat čas, ne o~konečné řešení.
 
 \section{Srovnání pro 2 ze 3}
-% tabulka: cena (ověření + data), rychlost, komunikace, soukromí, zralost
-% POZOR: cena dat se v~Ethereu mění – uvést verzi a datum
-\todo{srovnávací tabulka tří metod.}
+\label{sec:srovnani}
+Zbývá odhadnout cenu.
+Návrh EIP-8141~\cite{eip8141} počítá pro každou transakci dvě hodnoty a~účtuje vyšší z~nich.
+První tvoří skutečně provedené operace a~běžná cena dat, tedy 16~jednotek gas za nenulový bajt.
+Druhou je minimum za objem dat: 48~jednotek za bajt podpisu ověřeného vestavěným ověřovačem a~64 za ostatní bajty.
+Základ transakce je v~obou případech 9\,000 jednotek.
+
+U~multisigu rozhoduje objem dat:
+\begin{equation}
+	9\,000 + 2 \cdot 6\,772 \cdot 48 \doteq 659\,000 .
+	\label{eq:cena-multisig}
+\end{equation}
+Samotné ověření obou podpisů přitom stojí jen 47\,000 jednotek.
+U~prahového ML-DSA-44 naopak převáží výpočet v~kontraktu:
+\begin{equation}
+	9\,000 + 2\,420 \cdot 16 + 1\,230\,000 \doteq 1\,278\,000 .
+	\label{eq:cena-mldsa}
+\end{equation}
+Kdyby byl přijat EIP-8051, rozhodoval by i~u~ML-DSA-65 objem dat
+a~cena by klesla na $9\,000 + 3\,309 \cdot 64 \doteq 221\,000$.
+
+Jde o~vlastní orientační odhady.
+Nezahrnují samotnou akci, uložení klíčů ani drobné režijní položky, takže skutečná cena bude o~něco vyšší.
+Pro srovnání metod mezi sebou však postačují. Výsledky shrnuje tabulka~\ref{tab:srovnani}.
+
+\begin{table}[ht]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{23mm}*{3}{>{\raggedright\arraybackslash}X}}
+		\toprule
+		Kritérium & Multisig s~leanSPHINCS & Prahové ML-DSA & Přechodné řešení \\
+		\midrule
+		Cena [gas] & asi 659 tisíc & asi 1,28 milionu; s~EIP-8051 asi 221 tisíc & do přepnutí jako dnes, poté podle zvolené metody \\
+		\addlinespace
+		Komunikace & žádná & 3 kola na pokus & podle protokolu ECDSA \\
+		\addlinespace
+		Soukromí & je vidět, kdo podepsal & vidět je jeden podpis & do přepnutí je vidět jeden podpis \\
+		\addlinespace
+		Kvantová odolnost & ano & ano & až po přepnutí \\
+		\addlinespace
+		Zralost & čeká na aktualizaci Hegotá & výzkumný prototyp & ECDSA se používá, přepnutí je nutné navrhnout \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Srovnání tří metod pro uspořádání 2 ze 3. Ceny jsou vlastní odhady
+	podle znění EIP-8141 z~prosince 2026.}
+	\label{tab:srovnani}
+\end{table}
+
+Podle současných pravidel je tedy multisig s~leanSPHINCS zhruba o~polovinu levnější než prahové ML-DSA
+a~obejde se bez komunikace mezi servery.
+Toto pořadí ale není dané kryptografií, nýbrž tím, co Ethereum ověřuje přímo v~protokolu.
+S~vestavěným ověřením ML-DSA by se obrátilo a~prahový podpis by vyšel přibližně třikrát levněji.
+Rozdíl by navíc rostl s~počtem podepisujících, protože multisig platí za každý podpis zvlášť,
+zatímco prahový podpis je vždy jen jeden.
+
+Pro systém, který potřebuje levně a~rychle podepisovat v~uspořádání 2 ze 3, se proto jako první kandidát jeví multisig s~leanSPHINCS.
+Prahové ML-DSA je zajímavé tam, kde záleží na soukromí nebo na větším počtu účastníků,
+a~přechodné řešení pomůže překlenout dobu, než bude některá z~obou metod připravena k~nasazení.

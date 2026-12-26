@@ -1,21 +1,66 @@
 \chapter{Základní pojmy}
 \label{chap:pojmy}
 
-% Jen to, co čtenář potřebuje v dalších kapitolách. Cca 1,5 strany.
+Než začneme klíč dělit, musíme vědět, k~čemu slouží a~jak s~ním Ethereum pracuje.
+Tato kapitola shrnuje jen to, na čem stojí zbytek textu.
 
 \section{Digitální podpis}
-% soukromý a veřejný klíč, podpis, ověření; co znamená "nepadělatelnost"
-\todo{vysvětlit princip digitálního podpisu.}
+Myšlenku digitálního podpisu představili v~roce 1976 Diffie a~Hellman~\cite{diffie-hellman}.
+Každý účastník má dvojici klíčů. \emph{Soukromý klíč} drží v~tajnosti a~podepisuje jím,
+\emph{veřejný klíč} zveřejní a~kdokoli jím může podpis ověřit.
+
+\begin{definition}[Podpisové schéma]
+\label{def:podpis}
+Podpisové schéma je trojice algoritmů:
+\emph{generování klíčů} vytvoří soukromý klíč $d$ a~veřejný klíč $Q$,
+\emph{podepisování} vytvoří ze zprávy $m$ a~klíče $d$ podpis $\sigma$
+a~\emph{ověření} pro trojici $(Q, m, \sigma)$ rozhodne, zda je podpis platný.
+\end{definition}
+
+Od schématu požadujeme, aby bez znalosti $d$ nikdo nedokázal vytvořit platný podpis nové zprávy,
+a~to ani tehdy, když už viděl mnoho podpisů jiných zpráv.
+Tato vlastnost se nazývá nepadělatelnost~\cite{gmr1988}.
 
 \section{Účty a transakce v~Ethereu}
-% EOA vs. kontraktový účet, adresa z~Keccak-256 veřejného klíče
-% pole transakce, nonce, chain ID (EIP-155), typy transakcí (EIP-1559)
-\todo{popsat účty a transakce \cite{wood-yellowpaper,eip155,eip1559}.}
+Ethereum rozlišuje dva druhy účtů~\cite{eth-accounts}.
+\emph{Externě vlastněný účet} (EOA) ovládá ten, kdo zná jeho soukromý klíč.
+Adresu účtu tvoří posledních 20~bajtů otisku Keccak-256 veřejného klíče,
+takže klíč a~adresa patří neoddělitelně k~sobě.
+\emph{Kontraktový účet} žádný soukromý klíč nemá a~řídí se programem uloženým v~blockchainu.
+
+Stav sítě mění transakce~\cite{wood-yellowpaper}.
+Obsahuje mimo jiné příjemce, částku, data pro volaný kontrakt
+a~pořadové číslo \emph{nonce}, které brání tomu, aby síť stejnou transakci provedla dvakrát.
+Identifikátor sítě \emph{chain ID} zase zajišťuje,
+že transakci podepsanou pro jednu síť nelze přehrát na jiné~\cite{eip155}.
+Za provedené operace a~přenesená data platí odesílatel poplatek, jehož množství se měří v~jednotkách \emph{gas}.
+Právě v~gasu budeme později porovnávat cenu jednotlivých metod.
 
 \section{ECDSA a křivka secp256k1}
-% podpis (r, s, v), role náhodného nonce k, ecrecover
-\todo{popsat ECDSA na secp256k1.}
+Transakce z~EOA se podepisují algoritmem ECDSA~\cite{ecdsa} nad eliptickou křivkou secp256k1~\cite{sec2}.
+Označme $G$ základní bod křivky a~$n$ jeho řád.
+Soukromý klíč je náhodné číslo $d$ a~veřejný klíč bod $Q = dG$.
+Spočítat $Q$ z~$d$ je snadné, opačný směr je \emph{problém diskrétního logaritmu},
+pro který na běžném počítači neznáme efektivní postup.
+
+Při podpisu zprávy s~otiskem $z$ zvolí podepisující jednorázové tajné číslo $k$,
+spočítá $r$ jako $x$-ovou souřadnici bodu $kG$ modulo $n$ a~dopočítá
+\begin{equation}
+	s = k^{-1}(z + r d) \bmod n .
+	\label{eq:ecdsa}
+\end{equation}
+Podpisem je dvojice $(r, s)$.
+Vzorec~\eqref{eq:ecdsa} si zapamatujme.
+Násobí se v~něm dvě tajné hodnoty, $k^{-1}$ a~$d$,
+a~právě to v~kapitole~\ref{chap:prahove} zkomplikuje sdílení klíče.
 
 \section{Chytré účty}
-% ERC-4337: UserOperation, bundler, EntryPoint; účet si sám určí, jak ověřuje podpis
-\todo{popsat abstrakci účtu \cite{erc4337}.}
+\label{sec:chytre-ucty}
+Účet EOA je pevně svázán s~jedním klíčem a~jedním podpisovým schématem.
+\emph{Chytrý účet} toto omezení odstraňuje: je to kontrakt, který si sám určuje, kdy transakci uzná za platnou.
+Standard ERC-4337~\cite{erc4337} takové účty zavedl bez zásahu do protokolu Etherea.
+Uživatel vytvoří objekt \emph{UserOperation}, prostředník zvaný \emph{bundler} ho vloží do běžné transakce
+a~účet v~ní podpis ověří vlastním kódem.
+Standard přitom nepředepisuje, o~jaký podpis má jít.
+Pro nás je to klíčové: chytrý účet může vyžadovat více podpisů, změnit klíč beze změny adresy
+nebo přejít na jiné schéma.
