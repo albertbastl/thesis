@@ -1,20 +1,20 @@
 \chapter{Úvod}
 \label{chap:uvod}
 
-Představme si firmu, která na Ethereu obchoduje s~kryptoměnami.
-Její program odesílá transakce ve dne v~noci a~každou podepisuje soukromým klíčem,
-který proto leží na serveru.
-Stačí jediná chyba v~zabezpečení a útočník může podepsat cokoli.
-Banka by podezřelou platbu mohla vrátit, transakci zapsanou v~blockchainu zpět nikdo nevezme.
+Vlastnictví v~blockchainu neurčuje jméno ani smlouva, ale soukromý klíč.
+Kdo ho zná, může s~prostředky libovolně nakládat.
+Chybí zde instituce, která by podezřelou platbu zastavila nebo vrátila.
+Ochrana soukromého klíče je proto jednou ze základních otázek celé technologie.
 
-Nabízí se jednoduchá obrana: nesvěřit klíč jedinému serveru.
-Rozdělíme-li ho mezi tři servery tak, aby k~podpisu byly potřeba libovolné dva,
-útočník musí ovládnout dva stroje místo jednoho a výpadek jednoho serveru provoz nezastaví.
-Tomuto uspořádání budeme říkat \emph{2 ze 3} a bude nás provázet celou prací.
-Umožňuje ho \emph{prahový podpis}, při kterém klíč nikdy neexistuje pohromadě.
+Je-li klíč uložen na jediném místě, stačí k~jeho zneužití jediná chyba.
+Riziko lze omezit tím, že se oprávnění podepisovat rozdělí mezi více stran.
+Například ze tří serverů musí každou transakci schválit libovolné dva:
+útočník pak musí ovládnout dva stroje místo jednoho a~výpadek jednoho serveru provoz nezastaví.
+Toto uspořádání, zvané \emph{2 ze 3}, nás bude provázet celou prací.
+Umožňuje ho mimo jiné \emph{prahový podpis}, při kterém klíč nikdy neexistuje pohromadě.
 
-Pro dnešní Ethereum takové nástroje existují a instituce je používají.
-Všechny ale stojí na podpisovém schématu ECDSA, které by dostatečně velký kvantový počítač prolomil~\cite{shor1994}.
+V~síti Ethereum lze takto podepisovat už dnes.
+Běžné transakce však stojí na podpisovém schématu ECDSA, které by dostatečně velký kvantový počítač prolomil~\cite{shor1994}.
 Ethereum se proto připravuje na nové, post-kvantové podpisy.
 Tím vzniká otázka, kterou se zabývá tato práce:
 \emph{dokážeme klíč bezpečně sdílet i~poté, co Ethereum přejde na post-kvantovou kryptografii?}
