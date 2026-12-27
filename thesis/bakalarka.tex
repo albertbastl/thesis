@@ -86,9 +86,10 @@
 
 % ---------- Abstrakty ----------
 \begin{abstract-czech}
-Automatizované systémy i~instituce dnes na Ethereu chrání své klíče
-prahovým podpisem: klíč je rozdělen mezi více serverů a~podepsat může jen dostatečně velká skupina.
-Používané schéma ECDSA by však prolomil kvantový počítač.
+Bezpečnost prostředků v~blockchainu závisí na ochraně soukromého klíče.
+Uložení klíče na jediném místě představuje riziko, které lze omezit rozdělením
+podpisového oprávnění mezi více stran, například pomocí prahového podpisu.
+Dnes používané schéma ECDSA by však prolomil dostatečně velký kvantový počítač.
 Tato práce zkoumá, zda a~jak lze klíč sdílet i~po přechodu Etherea na post-kvantovou kryptografii.
 Vysvětluje dnešní prahové podepisování, kvantovou hrozbu a~plán Etherea
 a~ukazuje, že hašové podpisy, jejichž levné ověřování Ethereum připravuje, se prakticky sdílet nedají,
@@ -100,9 +101,10 @@ vestavěné ověřování ML-DSA by však toto pořadí obrátilo.
 \end{abstract-czech}
 
 \begin{abstract-english}
-Automated systems and institutions on Ethereum protect their keys with threshold signatures:
-the key is split among several servers and only a sufficiently large group can sign.
-The underlying ECDSA scheme, however, would be broken by a quantum computer.
+The security of blockchain assets depends on protecting the private key.
+Keeping the key in a single place is a risk that can be reduced by distributing
+signing authority among several parties, for example with a threshold signature.
+The ECDSA scheme used today, however, would be broken by a sufficiently large quantum computer.
 This thesis examines whether and how a key can still be shared
 once Ethereum moves to post-quantum cryptography.
 It explains current threshold signing, the quantum threat and Ethereum's plans,
