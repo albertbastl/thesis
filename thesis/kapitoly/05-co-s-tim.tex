@@ -1,0 +1,64 @@
+\chapter{Co s~tím dělat}
+\label{chap:problem}
+
+Ethereum tedy nabídne nové podpisy a~chytré účty je dokážou přijmout.
+Mohlo by se zdát, že stačí v~dnešním řešení vyměnit ECDSA za jeho nástupce.
+Tato kapitola vysvětluje, proč to tak snadné není.
+
+\section{Proč nejde jen vyměnit podpis}
+Běžnému uživateli se při přechodu změní klíč a~algoritmus, princip zůstane.
+U~prahového podpisu je situace jiná, protože celý protokol je ušitý na míru jednomu schématu.
+Podíly klíče, DKG i~společný výpočet počítají s~konkrétním tvarem vzorce~\eqref{eq:ecdsa}.
+Se schématem se tak musí vyměnit i~protokol, znovu se musí vygenerovat klíče a~vše se musí znovu prověřit.
+Na tuto závislost upozorňuje i~Porechna~\cite{porechna2026}: žádné ze zkoumaných řešení
+nenabízí zároveň jeden standardní podpis, odolnost proti jednostrannému podpisu a~snadnou výměnu schématu.
+
+Druhou překážkou je adresa.
+Účet EOA je odvozen ze svého klíče ECDSA, a~nový klíč by proto znamenal novou adresu.
+Cesta k~post-kvantovému účtu tak vede přes účet, který si pravidla ověřování určuje sám.
+
+\section{Které podpisy jde sdílet}
+\label{sec:sdileni}
+V~kapitole~\ref{chap:prahove} jsme viděli, že sdílení je tím snazší, čím více se podpis podobá prostému sčítání.
+Podívejme se tímto pohledem na obě post-kvantové rodiny.
+
+\textbf{Mřížkové podpisy sdílet lze, i~když ne zadarmo.}
+Jádro podpisu ML-DSA má tvar $\mathbf{z} = \mathbf{y} + c\,\mathbf{s}$,
+kde $\mathbf{s}$ je tajný klíč, $\mathbf{y}$ náhodný vektor a~$c$ veřejná výzva.
+Podobnost se Schnorrovým podpisem není náhodná a~části výpočtu lze opět sečíst.
+Potíž je v~tom, že některé výsledky by o~klíči něco prozradily.
+Podepisující je proto musí zahodit a~začít znovu, což je technika,
+kterou pro mřížkové podpisy zavedl Lyubashevsky~\cite{lyubashevsky2009}.
+Jeden podepisující to udělá potichu.
+Skupina se ale musí shodnout, že výsledek zahazuje, aniž by komukoli ukázala, jak vypadal.
+Právě to bylo dlouho hlavní překážkou prahového ML-DSA~\cite{celi2026}.
+
+\textbf{Hašové podpisy se sdílení brání.}
+Dobrá hašovací funkce záměrně nemá žádnou strukturu,
+takže z~otisků dvou částí nelze složit otisk celku.
+Skupina by musela celý výpočet hašovací funkce provést společně, zašifrovaně a~krok za krokem.
+Pro SPHINCS\textsuperscript{+} jde o~stovky tisíc volání
+a~odhad doby jediného podpisu vychází na zhruba 85~minut~\cite{cozzo-smart2019,threshold-survey}.
+Kondi a~Kumar navíc dokázali, že od určitého počtu účastníků se tomuto nákladnému postupu nelze vyhnout,
+pokud má být klíč vytvořen bez důvěryhodné strany~\cite{kondi-kumar2026}.
+
+Známe i~výjimku.
+Kelsey, Lang a~Lucks navrhli prahovou verzi stavových hašových podpisů~\cite{kelsey2025}.
+Vyžaduje ovšem důvěryhodnou stranu, která klíče připraví, a~rozsáhlá pomocná data.
+Navíc je určena pro stavová schémata, zatímco leanSPHINCS je bezstavový.
+
+Dostáváme se tak k~jádru celého problému.
+\emph{Ethereum plánuje levně ověřovat právě ten druh podpisu, který se prakticky nedá sdílet.
+Podpis, který sdílet lze, naopak levně ověřovat zatím neplánuje.}
+
+\section{Kritéria hodnocení}
+\label{sec:kriteria}
+Žádná metoda proto nebude nejlepší ve všem.
+Abychom je mohli porovnat, budeme u~každé sledovat pět vlastností důležitých pro automatizovaný systém:
+\begin{itemize}
+	\item \textbf{Cena:} kolik gasu stojí ověření podpisu a~přenos jeho dat.
+	\item \textbf{Komunikace:} zda si servery musí při podpisu vyměňovat zprávy, a~tedy být současně dostupné.
+	\item \textbf{Soukromí:} zda je v~blockchainu vidět, kolik účastníků existuje a~kdo z~nich podepsal.
+	\item \textbf{Odolnost proti kvantovému útoku:} zda metoda chrání účet i~před kvantovým útočníkem.
+	\item \textbf{Zralost:} zda se metoda už používá, nebo jde o~výzkumný prototyp.
+\end{itemize}

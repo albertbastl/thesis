@@ -1,11 +1,19 @@
-# Co doplnit (TODO)
+# Co doplnit
 
-Všechna místa jsou v kódu označena `TODO`. V PDF jsou červeně.
+První část (projekt) jsou kapitoly 1 až 6. Text je hotový.
 
-1. **Název práce.** Teď je tam název semestrálního projektu. Změnit, až bude zadání bakalářky.
-2. **Datum.** Teď je 17. 1. 2027 (odevzdání projektu). Pro bakalářku změnit.
-3. **Zadání (PDF).** Uložit jako `zadani.pdf` a odkomentovat řádek `specification-file`.
-4. **Poděkování** a **abstrakty** (psát až na konci).
+1. **Poděkování.** Zatím červené TODO.
+2. **Příloha B** (obsah archivu). Zatím červené TODO.
+3. **Název práce.** Je tam název ze zadání projektu B261. Změnit, až ho schválí vedoucí.
+4. **Prohlášení.** Ověřit znění podle aktuálních pravidel FEL.
+5. **Kapitoly 7 a 8** (doporučení, závěr) jsou v `bakalarka.tex` vypnuté. Patří až do celé bakalářky.
+
+## Co před odevzdáním ověřit
+
+- EIP-8141 je stále návrh. Čísla v kapitolách 4 a 6 jsou z prosince 2026.
+- Limit počtu podpisů leanSPHINCS je z webu ETHBEAT, ne z původní specifikace.
+- Odhad 85 minut (Cozzo, Smart) je převzatý z přehledového článku, který je citován spolu s původní prací.
+- U zdrojů Goldwasser a kol., Grover a SPHINCS+ ověřit DOI a stránky.
 
 ## Jak přeložit
 
@@ -14,6 +22,6 @@ Všechna místa jsou v kódu označena `TODO`. V PDF jsou červeně.
 
 ## Soubory
 
-- `bakalarka.tex` – hlavní soubor (údaje, abstrakty, prohlášení)
-- `kapitoly/` – jedna kapitola = jeden soubor
-- `literatura.bib` – zdroje (jen skutečné, ověřené)
+- `bakalarka.tex`: hlavní soubor (údaje, abstrakty, prohlášení)
+- `kapitoly/`: jedna kapitola = jeden soubor
+- `literatura.bib`: zdroje

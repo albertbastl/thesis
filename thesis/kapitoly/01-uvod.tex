@@ -1,29 +1,37 @@
 \chapter{Úvod}
 \label{chap:uvod}
 
-% Co sem patří: motivace, problém, cíle práce, struktura textu. Psát až skoro na konci.
+Vlastnictví v~blockchainu neurčuje jméno ani smlouva, ale soukromý klíč.
+Kdo ho zná, může s~prostředky libovolně nakládat.
+Jednou potvrzenou transakci navíc zpravidla nelze vzít zpět.
+Ochrana soukromého klíče je proto jednou ze základních otázek celé technologie.
 
-\section{Motivace}
-Automatizované systémy (tvůrci trhu, transakční relaye) podepisují
-transakce v~sítích EVM nepřetržitě a bez člověka.
-Pokud je soukromý klíč uložen na jednom serveru, jeho kompromitace
-znamená ztrátu prostředků.
-\todo{rozvést: proč nestačí jeden klíč, proč nestačí ruční schvalování.}
+Je-li klíč uložen na jediném místě, stačí k~jeho zneužití jediná chyba.
+Riziko lze omezit tím, že se oprávnění podepisovat rozdělí mezi více stran.
+Například ze tří serverů musí každou transakci schválit libovolné dva:
+útočník pak musí ovládnout dva stroje místo jednoho a~výpadek jednoho serveru provoz nezastaví.
+Toto uspořádání, zvané \emph{2 ze 3}, nás bude provázet celou prací.
+Umožňuje ho mimo jiné \emph{prahový podpis}, při kterém klíč nikdy neexistuje pohromadě.
 
-\section{Cíle práce}
+V~síti Ethereum lze takto podepisovat už dnes.
+Běžné transakce však stojí na podpisovém schématu ECDSA, které by dostatečně velký kvantový počítač prolomil~\cite{shor1994}.
+Ethereum se proto připravuje na nové, post-kvantové podpisy.
+Tím vzniká otázka, kterou se zabývá tato práce:
+\emph{dokážeme klíč bezpečně sdílet i~poté, co Ethereum přejde na post-kvantovou kryptografii?}
+
+\section{Cíl práce a výzkumné otázky}
 \label{sec:cile}
-% Převzato ze zadání semestrálního projektu B261. TODO: upravit podle zadání bakalářky.
+Cílem této části práce je zmapovat metody sdíleného podepisování
+pro post-kvantové Ethereum. Text odpovídá na čtyři otázky:
 \begin{enumerate}
-	\item Prostudovat podepisování transakcí v~sítích EVM, prahovou kryptografii
-	      a distribuovanou správu klíčů.
-	\item Porovnat nativní prahové ECDSA, kontraktový multisig a abstrakci účtu;
-	      posoudit Schnorrovy a BLS podpisy.
-	\item Definovat požadavky a model hrozeb pro automatizované podepisování.
-	\item Zhodnotit dostupné knihovny a implementace.
-	\item Vytvořit minimální experimentální prototyp a změřit latenci, náklady v~gasu
-	      a chování při nedostupnosti uzlu.
-	\item Vyhodnotit výsledky a doporučit architekturu.
+	\item Jak dnes na Ethereu funguje prahové podepisování a jaké má slabiny?
+	\item Proč kvantový počítač ohrožuje dnešní řešení a kdy je potřeba jednat?
+	\item Které post-kvantové podpisy lze sdílet mezi více stran a které ne?
+	\item Jaké metody lze použít pro uspořádání 2 ze 3 a~kolik stojí?
 \end{enumerate}
 
 \section{Struktura práce}
-\todo{krátce popsat, co je v~každé kapitole.}
+Kapitoly~\ref{chap:pojmy} a~\ref{chap:prahove} vysvětlují základní pojmy a~dnešní řešení,
+kapitola~\ref{chap:kvantova} kvantovou hrozbu a~plán Etherea.
+Kapitola~\ref{chap:problem} ukazuje, proč je přechod obtížný,
+a~kapitola~\ref{chap:moznosti} představuje tři použitelné metody.

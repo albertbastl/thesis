@@ -1,0 +1,88 @@
+\chapter{Kvantová hrozba}
+\label{chap:kvantova}
+
+Metody z~předchozí kapitoly chrání klíč před krádeží.
+Kvantový počítač by ho ale krást nemusel, dokázal by ho spočítat z~veřejných údajů.
+
+\section{Proč kvantový počítač rozbije ECDSA}
+Bezpečnost ECDSA stojí na tom, že z~veřejného klíče $Q = dG$ neumíme zjistit $d$.
+V~roce 1994 však Shor ukázal, že kvantový počítač by diskrétní logaritmus
+vyřešil v~polynomiálním čase~\cite{shor1994}.
+Prahové ECDSA na tom není lépe: útočník žádný server nenapadá, stačí mu společný veřejný klíč.
+Stejně zranitelný je i~Ed25519, takže výhoda Solany z~oddílu~\ref{sec:solana} je pouze dočasná.
+
+Hašovací funkce jsou na tom podstatně lépe.
+Nejlepší obecný kvantový útok, Groverův algoritmus~\cite{grover1996}, hledání vzoru urychlí jen kvadraticky
+a~lze ho vyvážit delším výstupem.
+
+\section{Kdy to hrozí}
+Kvantový počítač potřebné velikosti dnes veřejně známý není a~termín jeho vzniku nikdo spolehlivě nezná.
+Odhady potřebných prostředků však klesají.
+Studie z~roku 2026 uvádí, že k~prolomení 256bitové eliptické křivky by mohlo stačit
+méně než půl milionu fyzických kubitů a~výpočet by trval řádově minuty~\cite{babbush2026}.
+Tak rychlý stroj by podle autorů mohl napadat i~transakce čekající na zařazení do bloku.
+
+Na Ethereu záleží na tom, zda už účet něco odeslal.
+Dokud ne, je vidět jen jeho adresa, tedy otisk veřejného klíče.
+Z~první odeslané transakce už lze veřejný klíč odvodit a~ten zůstane v~blockchainu navždy.
+Útočník si tak může veřejné klíče sbírat už dnes a~soukromé dopočítat, až na to bude mít stroj.
+Účet, který podepisuje nepřetržitě, patří do této druhé skupiny vždy.
+
+Přechod si proto vyžaduje náskok.
+Americký institut NIST ve své zprávě z~října 2026 stanovil, že ECDSA bude po roce 2030 považovat za zastaralé
+a~po roce 2035 ho v~oblastech, na které se jeho standardy vztahují, nedovolí používat~\cite{nistir8547}.
+
+\section{Post-kvantové podpisy}
+\label{sec:pq-podpisy}
+Post-kvantová schémata běží na běžných počítačích,
+opírají se však o~problémy, pro které neznáme efektivní řešení ani na počítači kvantovém.
+Pro tuto práci jsou důležité dvě rodiny.
+
+\textbf{Mřížkové podpisy} stavějí na obtížných úlohách ve vícerozměrných mřížkách.
+Hlavním zástupcem je ML-DSA, standard FIPS~204~\cite{fips204}, který vychází ze schématu Dilithium~\cite{dilithium}.
+
+\textbf{Hašové podpisy} potřebují pouze bezpečnou hašovací funkci.
+Jejich historie sahá k~Lamportovu jednorázovému podpisu z~roku 1979~\cite{lamport1979}.
+Moderním zástupcem je SPHINCS\textsuperscript{+}~\cite{sphincsplus}, standardizovaný jako SLH-DSA ve FIPS~205~\cite{fips205}.
+
+Cenou za odolnost je u~obou rodin velikost, jak ukazuje tabulka~\ref{tab:velikosti}.
+V~blockchainu, kde se platí za každý bajt, to není detail.
+
+\begin{table}[ht]
+	\centering
+	\begin{tabular}{llrr}
+		\toprule
+		Schéma & Rodina & Veřejný klíč [B] & Podpis [B] \\
+		\midrule
+		ECDSA (secp256k1) & eliptické křivky & 64 & 65 \\
+		ML-DSA-44~\cite{fips204} & mřížky & 1\,312 & 2\,420 \\
+		ML-DSA-65~\cite{fips204} & mřížky & 1\,952 & 3\,309 \\
+		SLH-DSA-128s~\cite{fips205} & hašovací funkce & 32 & 7\,856 \\
+		leanSPHINCS~\cite{eip8141} & hašovací funkce & 40 & 6\,772 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Velikost veřejného klíče a~podpisu. U~ECDSA je uveden nekomprimovaný klíč
+	a~podpis včetně bajtu pro obnovení klíče, jak se používá v~Ethereu.}
+	\label{tab:velikosti}
+\end{table}
+
+\section{Plán Etherea}
+\label{sec:plan}
+Ethereum chce účtům umožnit přechod v~rámci aktualizace Hegotá.
+Ta se očekává v~roce 2027, přesné datum zatím potvrzeno není~\cite{hegota}.
+Její hlavní součástí jsou \emph{frame transakce} podle návrhu EIP-8141~\cite{eip8141},
+zařazené mezi změny naplánované pro tuto aktualizaci~\cite{eip8081}.
+
+Frame transakce se skládá z~kroků zvaných \emph{rámce}. Podstatné jsou tři druhy.
+\textbf{PROOF} dokazuje, že držitel daného klíče podepsal danou zprávu,
+\textbf{VERIFY} spustí kód účtu, který rozhodne, zda předložené důkazy stačí,
+a~\textbf{SENDER} provede požadovanou akci jménem účtu.
+Myšlenka chytrých účtů z~oddílu~\ref{sec:chytre-ucty} se tak dostává přímo do protokolu.
+Návrh navíc obsahuje dva vestavěné ověřovače podpisů: jeden pro dosavadní ECDSA
+a~druhý pro \emph{leanSPHINCS}, bezstavový hašový podpis odvozený z~rodiny SPHINCS\textsuperscript{+}.
+Ověření jednoho podpisu leanSPHINCS má stát 23\,500 jednotek gas.
+Jiná schémata, například ML-DSA, si účet může ověřit vlastním kódem, ovšem za podstatně vyšší cenu.
+
+Podpisy validátorů řeší samostatný návrh~\cite{eip8530}, kterým se nezabýváme.
+EIP-8141 má stále status \emph{Draft}. Údaje v~této práci odpovídají jeho znění z~prosince 2026
+a~mohou se ještě změnit.
